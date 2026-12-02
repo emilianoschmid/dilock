@@ -203,6 +203,27 @@ jobs:
             fi
           done
 
+      - name: Test Rust Redis cancellation after applied SET
+        working-directory: sdk/rust
+        env:
+          DILOCK_PROXY_UPSTREAM_HOST: 127.0.0.1
+          DILOCK_PROXY_PORT: '16380'
+          DILOCK_PROXY_CONTROL_PORT: '19100'
+          DILOCK_REDIS_DELAY_SET_REPLY_MS: '2000'
+          DILOCK_REDIS_URL: redis://127.0.0.1:16380
+          DILOCK_REDIS_VERIFY_URL: redis://127.0.0.1:6379
+          DILOCK_REDIS_PROXY_CONTROL: 127.0.0.1:19100
+        run: |
+          set -euo pipefail
+          python ../cpp/tests/fault/redis_ack_drop_proxy.py &
+          proxy_pid=$!
+          trap 'kill "$proxy_pid" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if (echo stats > /dev/tcp/127.0.0.1/19100) 2>/dev/null; then break; fi
+            sleep 1
+          done
+          cargo +1.99.0 test --locked --offline -p dilock-redis --test redis_real cancelled_acquisition_after_applied_set_is_cleaned_by_owner -- --ignored --nocapture
+
       - name: Run every ordered SDK pair for Redis
         run: .tools/venv/bin/python conformance/run.py --backend redis --endpoint redis://127.0.0.1:6379 --output validation/implementation/m6-nightly-redis-pairs.json
       - name: Run every ordered SDK pair for etcd
