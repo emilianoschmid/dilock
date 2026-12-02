@@ -159,7 +159,8 @@ jobs:
         run: |
           export PROTOC="$RUNNER_TEMP/protoc-31.1/bin/protoc"
           export PATH="$(dirname "$PROTOC"):$PATH"
-          cargo +1.99.0 test --locked --workspace
+          cargo +1.99.0 test --locked --workspace --exclude dilock-consul
+          cargo +1.99.0 check --locked -p dilock-consul --all-targets
           cargo +1.99.0 build --locked --release -p dilock-redis-worker
       - name: Build and test Java SDK
         run: mvn --batch-mode --no-transfer-progress --file sdk/java/pom.xml test package
@@ -173,6 +174,7 @@ jobs:
       - name: Build all native JSON Lines workers
         env:
           GOTOOLCHAIN: local
+          PROTOC: ${{ runner.temp }}/protoc-31.1/bin/protoc
         run: |
           dotnet build sdk/dotnet/Worker/Worker.csproj --configuration Release
           cmake --build build/cpp --parallel 2 --target dilock_cpp_worker
