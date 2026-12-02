@@ -79,8 +79,6 @@ jobs:
           unzip -q "$download" -d "$install_dir"
           test -x "$install_dir/bin/protoc"
           "$install_dir/bin/protoc" --version | grep -Fx "libprotoc $version"
-          echo "PROTOC=$install_dir/bin/protoc" >> "$GITHUB_ENV"
-          echo "$install_dir/bin" >> "$GITHUB_PATH"
 
       - name: Install pinned C++ build tools and optional etcd dependencies
         run: |
@@ -158,7 +156,11 @@ jobs:
         run: go test -mod=readonly ./...
       - name: Build and test Rust SDK and conformance worker
         working-directory: sdk/rust
-        run: cargo +1.99.0 test --locked --workspace && cargo +1.99.0 build --locked --release -p dilock-redis-worker
+        run: |
+          export PROTOC="$RUNNER_TEMP/protoc-31.1/bin/protoc"
+          export PATH="$(dirname "$PROTOC"):$PATH"
+          cargo +1.99.0 test --locked --workspace
+          cargo +1.99.0 build --locked --release -p dilock-redis-worker
       - name: Build and test Java SDK
         run: mvn --batch-mode --no-transfer-progress --file sdk/java/pom.xml test package
 
