@@ -5,7 +5,7 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, codex/fix-nightly-protoc-isolation]
 
 permissions:
   contents: read
@@ -181,7 +181,7 @@ jobs:
           .tools/venv/bin/python -m compileall -q sdk/python
           npm --prefix sdk/typescript run build
           go -C sdk/go/cmd/dilock-go-worker build -mod=readonly .
-          cargo +1.99.0 build --locked --release -p dilock-redis-worker
+          cargo +1.99.0 build --manifest-path sdk/rust/Cargo.toml --locked --release -p dilock-redis-worker
           mvn --batch-mode --no-transfer-progress --file sdk/java/pom.xml package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/runtime-classpath.txt
 
       - name: Run native integration tests against each real backend
