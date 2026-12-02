@@ -5,7 +5,7 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
   push:
-    branches: [main, codex/fix-nightly-protoc-isolation]
+    branches: [main]
 
 permissions:
   contents: read
