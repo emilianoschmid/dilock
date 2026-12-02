@@ -355,7 +355,12 @@ async fn cancelled_release_is_terminal_after_server_applies_it() {
         .unwrap();
     assert_eq!(created.as_deref(), Some("OK"));
 
-    let proxy = RedisAckProxy::start("redis:6379").await;
+    let target = redis::Client::open(endpoint.as_str()).unwrap().get_connection_info().addr.clone();
+    let target = match target {
+        redis::ConnectionAddr::Tcp(host, port) => format!("{host}:{port}"),
+        _ => panic!("Redis TCP endpoint required for proxy test"),
+    };
+    let proxy = RedisAckProxy::start(&target).await;
     let proxy_endpoint = format!("redis://{}/", proxy.address);
 
     let provider =
