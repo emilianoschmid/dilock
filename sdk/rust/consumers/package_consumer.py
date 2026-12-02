@@ -293,7 +293,10 @@ def main() -> int:
                 extracted[crate] = target
         write_consumer(consumer)
         manifest = consumer / "Cargo.toml"
-        run([cargo, "generate-lockfile", "--manifest-path", str(manifest), "--offline"], consumer, records, env)
+        # Seed the consumer with the workspace lock so Cargo can retain yanked
+        # versions already selected and cached by the reproducible build.
+        shutil.copy2(source / "Cargo.lock", consumer / "Cargo.lock")
+        run([cargo, "check", "--manifest-path", str(manifest), "--offline"], consumer, records, env)
         run([cargo, "check", "--manifest-path", str(manifest), "--locked", "--offline"], consumer, records, env)
         run([cargo, "test", "--manifest-path", str(manifest), "--locked", "--offline"], consumer, records, env)
         run([cargo, "run", "--manifest-path", str(manifest), "--locked", "--offline"], consumer, records, env)

@@ -43,13 +43,17 @@ class RustProtocWorkflowTests(unittest.TestCase):
             self.assertRegex(block, r"sha256sum\s+--check\s+--status")
             self.assertIn('unzip -q "$download" -d "$install_dir"', block)
             self.assertIn('"$install_dir/bin/protoc" --version | grep -Fx "libprotoc $version"', block)
-            self.assertIn('echo "PROTOC=$install_dir/bin/protoc" >> "$GITHUB_ENV"', block)
-            self.assertIn('echo "$install_dir/bin" >> "$GITHUB_PATH"', block)
+
         run_blocks = {
             workflow: block.split("        run: |\n", 1)[1]
             for workflow, block in blocks.items()
         }
-        self.assertEqual(run_blocks["pr.yml"], run_blocks["nightly.yml"])
+        self.assertTrue(run_blocks["pr.yml"].startswith(run_blocks["nightly.yml"]))
+        self.assertNotIn("GITHUB_PATH", blocks["nightly.yml"])
+        self.assertNotIn("GITHUB_ENV", blocks["nightly.yml"])
+        rust = step_block((ROOT / ".github/workflows/nightly.yml").read_text(encoding="utf-8"),
+                          "Build and test Rust SDK and conformance worker")
+        self.assertIn('export PROTOC="$RUNNER_TEMP/protoc-31.1/bin/protoc"', rust)
 
     def test_provisioning_precedes_rust_compilation_in_both_workflows(self):
         pr = (ROOT / ".github/workflows/pr.yml").read_text(encoding="utf-8")

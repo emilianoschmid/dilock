@@ -11,10 +11,10 @@ import threading
 import time
 
 
-UPSTREAM_HOST = "redis"
-UPSTREAM_PORT = 6379
-PROXY_PORT = 6379
-CONTROL_PORT = 9100
+UPSTREAM_HOST = os.environ.get("DILOCK_PROXY_UPSTREAM_HOST", "redis")
+UPSTREAM_PORT = int(os.environ.get("DILOCK_PROXY_UPSTREAM_PORT", "6379"))
+PROXY_PORT = int(os.environ.get("DILOCK_PROXY_PORT", "6379"))
+CONTROL_PORT = int(os.environ.get("DILOCK_PROXY_CONTROL_PORT", "9100"))
 lock = threading.Lock()
 armed = False
 eval_count = 0

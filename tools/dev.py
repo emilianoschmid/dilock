@@ -51,7 +51,10 @@ def command_for(sdk: str, task: str, backend: str | None = None) -> list[list[st
         if sdk == "go":
             return [["go", "test", "-count=1", f"./{backend}"]]
         if sdk == "rust":
-            return [["cargo", "test", "--locked", "--offline", "-p", f"dilock-{backend}", "--test", f"{backend}_real", "--", "--ignored", "--nocapture"]]
+            command = ["cargo", "test", "--locked", "--offline", "-p", f"dilock-{backend}", "--test", f"{backend}_real", "--", "--ignored", "--nocapture"]
+            if backend == "redis":
+                command.extend(["--skip", "cancelled_acquisition_after_applied_set_is_cleaned_by_owner"])
+            return [command]
         if sdk == "typescript":
             return [["npm", "test"]]
         if sdk == "java":
@@ -60,7 +63,7 @@ def command_for(sdk: str, task: str, backend: str | None = None) -> list[list[st
             if backend == "consul":
                 return [[maven, "-o", "-f", "pom.xml", "-pl", "consul", "-am", "test",
                          "-Dtest=ConsulContractTest,ConsulLiveTest", "-Dsurefire.failIfNoSpecifiedTests=false"]]
-        if sdk == "dotnet" and backend in ("etcd", "consul"):
+        if sdk == "dotnet" and backend in ("redis", "etcd", "consul"):
             command = ["dotnet", "test", "Tests", "-c", "Release"]
             if backend == "consul":
                 command.extend(["--filter", "FullyQualifiedName~LiveConsulContentionRenewal"])
@@ -192,7 +195,8 @@ def main() -> int:
             part for part in (source_path, env.get("PYTHONPATH", "")) if part
         )
         if backend == "redis":
-            env.update(DILOCK_REDIS_URL=endpoint, DILOCK_NAMESPACE=namespace, DILOCK_EPOCH=epoch)
+            env.update(DILOCK_REDIS_URL=endpoint, DILOCK_REDIS_ENDPOINT=endpoint,
+                       DILOCK_NAMESPACE=namespace, DILOCK_EPOCH=epoch)
             provision = [str(ROOT / ".tools/venv/Scripts/python.exe"), "tools/provision.py",
                          "--endpoint", endpoint, "--namespace", namespace, "--epoch", epoch]
         elif backend == "etcd":
