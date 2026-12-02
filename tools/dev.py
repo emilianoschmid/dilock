@@ -60,7 +60,7 @@ def command_for(sdk: str, task: str, backend: str | None = None) -> list[list[st
             if backend == "consul":
                 return [[maven, "-o", "-f", "pom.xml", "-pl", "consul", "-am", "test",
                          "-Dtest=ConsulContractTest,ConsulLiveTest", "-Dsurefire.failIfNoSpecifiedTests=false"]]
-        if sdk == "dotnet" and backend in ("etcd", "consul"):
+        if sdk == "dotnet" and backend in ("redis", "etcd", "consul"):
             command = ["dotnet", "test", "Tests", "-c", "Release"]
             if backend == "consul":
                 command.extend(["--filter", "FullyQualifiedName~LiveConsulContentionRenewal"])
@@ -192,7 +192,8 @@ def main() -> int:
             part for part in (source_path, env.get("PYTHONPATH", "")) if part
         )
         if backend == "redis":
-            env.update(DILOCK_REDIS_URL=endpoint, DILOCK_NAMESPACE=namespace, DILOCK_EPOCH=epoch)
+            env.update(DILOCK_REDIS_URL=endpoint, DILOCK_REDIS_ENDPOINT=endpoint,
+                       DILOCK_NAMESPACE=namespace, DILOCK_EPOCH=epoch)
             provision = [str(ROOT / ".tools/venv/Scripts/python.exe"), "tools/provision.py",
                          "--endpoint", endpoint, "--namespace", namespace, "--epoch", epoch]
         elif backend == "etcd":
