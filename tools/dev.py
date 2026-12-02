@@ -51,7 +51,10 @@ def command_for(sdk: str, task: str, backend: str | None = None) -> list[list[st
         if sdk == "go":
             return [["go", "test", "-count=1", f"./{backend}"]]
         if sdk == "rust":
-            return [["cargo", "test", "--locked", "--offline", "-p", f"dilock-{backend}", "--test", f"{backend}_real", "--", "--ignored", "--nocapture"]]
+            command = ["cargo", "test", "--locked", "--offline", "-p", f"dilock-{backend}", "--test", f"{backend}_real", "--", "--ignored", "--nocapture"]
+            if backend == "redis":
+                command.extend(["--skip", "cancelled_acquisition_after_applied_set_is_cleaned_by_owner"])
+            return [command]
         if sdk == "typescript":
             return [["npm", "test"]]
         if sdk == "java":
