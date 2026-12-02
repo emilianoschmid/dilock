@@ -185,6 +185,8 @@ jobs:
           mvn --batch-mode --no-transfer-progress --file sdk/java/pom.xml package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/runtime-classpath.txt
 
       - name: Run native integration tests against each real backend
+        env:
+          PROTOC: ${{ runner.temp }}/protoc-31.1/bin/protoc
         shell: bash
         run: |
           set -euo pipefail
