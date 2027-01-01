@@ -97,7 +97,10 @@ class Options:
         for value in (self.lease, self.rpc, self.cleanup):
             if not math.isfinite(value) or value <= 0:
                 raise ValueError("budgets must be finite and positive")
-        if not 0.1 <= self.lease <= 86400 or self.rpc >= self.lease - self.margin:
+        if not 0.1 <= self.lease <= 86400:
+            raise ValueError("lease must be between 0.1 and 86400 seconds")
+        # Compare in milliseconds against the integer TTL sent to Redis.
+        if self.rpc * 1000 >= self.ttl_ms - self.margin * 1000:
             raise ValueError("RPC must fit within a supported conservative TTL")
 
     @property

@@ -45,6 +45,17 @@ def test_bad_budgets(args):
         Options(**args)
 
 
+@pytest.mark.parametrize("rpc", [0.090, 0.0905])
+def test_rpc_must_fit_after_server_ttl_rounding(rpc):
+    # PX truncates 100.9 ms to 100 ms, leaving 90 ms after the safety margin.
+    with pytest.raises(ValueError, match="RPC"):
+        Options(lease=0.1009, rpc=rpc)
+
+
+def test_rpc_below_rounded_ttl_margin_is_valid():
+    assert Options(lease=0.1009, rpc=0.0899).ttl_ms == 100
+
+
 def test_default_acquisition_policy_is_immutable_and_finite():
     policy = AcquireOptions()
     assert policy.wait == 5.0
